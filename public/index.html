@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multicall Safety Lens — Starknet</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 880px; padding: 0 1rem; line-height: 1.5; }
+      textarea { box-sizing: border-box; width: 100%; min-height: 180px; font-family: ui-monospace, monospace; }
+      button, select { font: inherit; margin: 0.5rem 0.5rem 0.5rem 0; padding: 0.45rem 0.8rem; }
+      pre { background: #111827; color: #f9fafb; overflow: auto; padding: 1rem; border-radius: 0.5rem; white-space: pre-wrap; }
+      .note { color: #4b5563; }
+    </style>
+  </head>
+  <body>
+    <h1>Multicall Safety Lens</h1>
+    <p>
+      Paste a Starknet RPC transaction object or a bare invoke-calldata array.
+      The decoder runs locally in your browser; nothing is sent anywhere.
+    </p>
+    <p class="note">
+      Tempel objek transaksi RPC Starknet atau array calldata invoke.
+      Decoder berjalan lokal di browser; tidak ada data yang dikirim.
+    </p>
+
+    <label>
+      Language / Bahasa
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="id">Bahasa Indonesia</option>
+      </select>
+    </label>
+    <button id="sample" type="button">Load sample / Muat contoh</button>
+    <textarea id="input" spellcheck="false" aria-label="Transaction JSON"></textarea>
+    <button id="explain" type="button">Explain / Jelaskan</button>
+    <pre id="output">No transaction explained yet.</pre>
+
+    <script type="module">
+      import {
+        explainInvokeCalldata,
+        explainTransaction,
+        formatExplanation,
+      } from "../src/explainer.js";
+
+      const sample = {
+        type: "INVOKE",
+        version: "0x3",
+        sender_address: "0x444444444444444444444444444444444444444444444444444444444444444",
+        calldata: [
+          "0x2",
+          "0x111111111111111111111111111111111111111111111111111111111111111",
+          "0x219209e083275171774dab1df80982e9df2096516f06319c5c6d71ae0a8480c",
+          "0x3",
+          "0x222222222222222222222222222222222222222222222222222222222222222",
+          "0xf4240",
+          "0x0",
+          "0x222222222222222222222222222222222222222222222222222222222222222",
+          "0x15543c3708653cda9d418b4ccd3be11368e40636c10c44b18cfe756b6d88b29",
+          "0x2",
+          "0x111111111111111111111111111111111111111111111111111111111111111",
+          "0xf4240"
+        ]
+      };
+
+      const input = document.querySelector("#input");
+      const output = document.querySelector("#output");
+      const lang = document.querySelector("#lang");
+
+      document.querySelector("#sample").addEventListener("click", () => {
+        input.value = JSON.stringify(sample, null, 2);
+      });
+
+      document.querySelector("#explain").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(input.value);
+          const result = Array.isArray(parsed)
+            ? explainInvokeCalldata(parsed, { lang: lang.value })
+            : explainTransaction(parsed, { lang: lang.value });
+          output.textContent = formatExplanation(result);
+        } catch (error) {
+          output.textContent = `Error: ${error.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>
